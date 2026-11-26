@@ -8,8 +8,17 @@ removeBatchEffect <- function(x,batch=NULL,batch2=NULL,covariates=NULL,design=NU
 #  Gordon Smyth and Carolyn de Graaf
 #  Created 1 Aug 2008. Last revised 7 May 2025.
 {
+#	Extract expression matrix and any embedded weights (without forwarding printer$ndups)
+	if(inherits(x,"data.frame")) {
+		x <- as.matrix(x)
+		y <- list(exprs=x)
+	} else {
+		y <- getEAWP(x)
+		x <- y$exprs
+	}
+
 #	Covariates to remove (batch effects)
-	if(is.null(batch) && is.null(batch2) && is.null(covariates)) return(as.matrix(x))
+	if(is.null(batch) && is.null(batch2) && is.null(covariates)) return(x)
 	if(!is.null(batch)) {
 		batch <- as.factor(batch)
 		contrasts(batch) <- contr.sum(levels(batch))
@@ -39,8 +48,13 @@ removeBatchEffect <- function(x,batch=NULL,batch2=NULL,covariates=NULL,design=NU
 	}
 
 #	Fit combined linear model
-	x <- as.matrix(x)
-	fit <- lmFit(x,cbind(design,X.batch),...)
+	dot_names <- names(list(...))
+	has_weights_arg <- !is.null(dot_names) && any(!is.na(pmatch(dot_names,"weights")))
+	if(is.null(y$weights) || has_weights_arg) {
+		fit <- lmFit(x,cbind(design,X.batch),...)
+	} else {
+		fit <- lmFit(x,cbind(design,X.batch),weights=y$weights,...)
+	}
 
 #	Subtract batch effects adjusted for experimental conditions
 	beta <- fit$coefficients[,-(1:ncol(design)),drop=FALSE]
