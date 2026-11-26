@@ -84,8 +84,11 @@ topTreat <- function(fit,coef=1,sort.by="p",resort.by=NULL,...)
 
 #	Check sort.by and resort.by
 	if(sort.by=="B") stop("Trying to sort.by B, but treat doesn't produce a B-statistic")
-	if(!is.null(resort.by)) if(resort.by=="B") stop("Trying to resort.by B, but treat doesn't produce a B-statistic")
+	if(!is.null(resort.by)) {
+		if(resort.by=="B") stop("Trying to resort.by B, but treat doesn't produce a B-statistic")
+		if(identical(resort.by,"none")) resort.by <- NULL
+	}
 
-	topTable(fit=fit,coef=coef,sort.by=sort.by,...)
+	topTable(fit=fit,coef=coef,sort.by=sort.by,resort.by=resort.by,...)
 }
 
