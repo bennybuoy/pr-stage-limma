@@ -120,9 +120,13 @@ fitFDistUnequalDF1 <- function(x,df1,covariate=NULL,span=NULL,robust=FALSE,prior
   if(identical(min(FDR),1)) return(list(scale=s20,df2=df2))
 
 # Refit F-distribution with FDR as prior weights
-  outpw <- Recall(x=x,df1=df1,covariate=covariate,robust=FALSE,prior.weights=FDR)
+  outpw <- Recall(x=x,df1=df1,covariate=covariate,span=span,robust=FALSE,prior.weights=FDR)
   s20 <- outpw$scale
   df2 <- outpw$df2
+
+# Recompute F-statistics and right-tail probabilities under robust estimates
+  FStat <- x/s20
+  RightP <- pf(FStat,df1=df1,df2=df2,lower.tail=FALSE)
 
 # Use qqplot-type method to identify right outliers
   r <- rank(FStat)
